@@ -43,7 +43,7 @@ export default function Sidebar({
             title={t.label}
             onClick={() => onTabChange(t.id)}
           >
-            <ItemContent icon={t.icon} label={t.label} count={counts[t.id]} />
+            <ItemContent icon={t.icon} label={t.label} />
           </button>
         ))}
       </nav>
