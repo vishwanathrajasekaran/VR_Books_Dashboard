@@ -63,7 +63,7 @@ export default function Sidebar({
       </div>
 
       <a className="nav-item nav-about" href={ABOUT_URL} target="_blank" rel="noopener noreferrer" title="About Us">
-        <ItemContent icon="👤" label="About Us" shortLabel="About" />
+        <ItemContent icon="👤" label="About Me" shortLabel="About" />
       </a>
     </aside>
   )
