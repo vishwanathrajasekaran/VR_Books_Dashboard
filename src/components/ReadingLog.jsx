@@ -1,36 +1,5 @@
 import React, { useState, useMemo } from 'react'
-
-// Parse any date string → YYYY-MM-DD
-// Handles: "3-MAY-26", "03-MAY-26", "03 May 2026", "2026-05-03"
-function toDateKey(dateStr) {
-  if (!dateStr) return null
-  const s = dateStr.trim()
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
-
-  // "3-MAY-26"
-  const m1 = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2})$/)
-  if (m1) {
-    const M = {JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12}
-    const mon = M[m1[2].toUpperCase()]
-    if (mon) return `${2000+parseInt(m1[3])}-${String(mon).padStart(2,'0')}-${m1[1].padStart(2,'0')}`
-  }
-
-  // "03 May 2026"
-  const m2 = s.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/)
-  if (m2) {
-    const M = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12}
-    const mon = M[m2[2]]
-    if (mon) return `${m2[3]}-${String(mon).padStart(2,'0')}-${m2[1].padStart(2,'0')}`
-  }
-
-  const d = new Date(s)
-  if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
-  return null
-}
-
-function keyFromDate(d) {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
-}
+import { toDateKey, keyFromDate, formatDateKey as formatKey } from '../utils/dates'
 
 export default function ReadingLog({ log }) {
   const [search, setSearch] = useState('')
@@ -67,13 +36,6 @@ export default function ReadingLog({ log }) {
   }, [readDayKeys])
 
   const { count: streak, startKey: streakStart, endKey: streakEnd } = streakInfo
-
-  // Format YYYY-MM-DD → "25 Aug 2025"
-  function formatKey(key) {
-    if (!key) return ''
-    const d = new Date(key + 'T00:00:00')
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-  }
 
   // Filter by search, then sort newest first
   const filtered = useMemo(() => {

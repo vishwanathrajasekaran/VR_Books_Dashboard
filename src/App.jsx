@@ -6,6 +6,8 @@ import BookModal  from './components/BookModal'
 import Stats      from './components/Stats'
 import ReadingLog from './components/ReadingLog'
 import LogForm    from './components/LogForm'
+import Sidebar    from './components/Sidebar'
+import CurrentlyReading from './components/CurrentlyReading'
 
 const TABS = [
   { id: 'All',           label: 'All',     icon: '📚', status: null },
@@ -157,138 +159,21 @@ export default function App() {
   return (
     <div className="app-shell" style={{ minHeight: '100vh', background: 'var(--bg)' }}>
 
-      {/* ── HEADER ── */}
-      <header className="glass-header app-header" style={{
-        background: 'var(--bg2)', borderBottom: '1px solid var(--border)',
-        position: 'sticky', top: 0, zIndex: 100,
-        paddingTop: 'env(safe-area-inset-top)',
-      }}>
-        <div className="app-container" style={{ maxWidth: 1300, margin: '0 auto', padding: '0 14px' }}>
+      <Sidebar
+        tabs={TABS}
+        activeTab={activeTab}
+        counts={counts}
+        bookCount={books.length}
+        logCount={log.length}
+        theme={theme}
+        onTabChange={handleTabChange}
+        onLog={() => setShowLogForm(true)}
+        onToggleTheme={toggleTheme}
+        onRefresh={() => { refetch(); refetchLog() }}
+        onInstall={showInstall ? handleInstall : null}
+      />
 
-          {/* Top bar — compact on mobile */}
-          <div className="app-topbar" style={{
-            display: 'flex', alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '8px 0 6px', gap: 8,
-          }}>
-            {/* Brand */}
-            <div className="brand-lockup" style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <img
-                src="/icons/icon-96.png" alt="VR Books"
-                style={{ width: 34, height: 34, borderRadius: 8, flexShrink: 0 }}
-              />
-              <div style={{ minWidth: 0 }}>
-                <h1 style={{
-                  fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 900,
-                  color: 'var(--text)', lineHeight: 1, whiteSpace: 'nowrap',
-                  overflow: 'hidden', textOverflow: 'ellipsis',
-                }}>
-                  VR Books
-                </h1>
-                <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 1, whiteSpace: 'nowrap' }}>
-                  {books.length} books · {log.length} logs
-                </div>
-              </div>
-            </div>
-
-            {/* Action buttons — icon-only on mobile */}
-            <div className="header-actions" style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-
-              {/* Log Today */}
-              <button
-                className="ambient-button header-action-primary"
-                onClick={() => setShowLogForm(true)}
-                style={{
-                  padding: '8px 12px',
-                  background: 'var(--accent)', color: '#000',
-                  border: 'none', borderRadius: 8,
-                  fontSize: 12, fontWeight: 700,
-                  display: 'flex', alignItems: 'center', gap: 5,
-                  boxShadow: '0 2px 10px rgba(232,168,56,0.3)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                📝 <span style={{ display: 'none' }} className="desktop-only">Log Today</span>
-                <span>Log</span>
-              </button>
-
-              {/* Theme toggle */}
-              <button
-                className="glass-control header-action"
-                onClick={toggleTheme}
-                style={{
-                  background: 'var(--bg3)', border: '1px solid var(--border)',
-                  borderRadius: 8, color: 'var(--text2)',
-                  width: 34, height: 34, fontSize: 16,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                {theme === 'dark' ? '☀️' : '🌙'}
-              </button>
-
-              {/* Refresh */}
-              <button
-                className="glass-control header-action"
-                onClick={() => { refetch(); refetchLog() }}
-                style={{
-                  background: 'var(--bg3)', border: '1px solid var(--border)',
-                  borderRadius: 8, color: 'var(--text2)',
-                  width: 34, height: 34, fontSize: 15,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                ↻
-              </button>
-
-              {/* Install */}
-              {showInstall && (
-                <button className="glass-control header-action install-action" onClick={handleInstall} style={{
-                  background: 'rgba(74,158,255,0.1)', border: '1px solid rgba(74,158,255,0.3)',
-                  borderRadius: 8, color: 'var(--blue)',
-                  width: 34, height: 34, fontSize: 16,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>📲</button>
-              )}
-            </div>
-          </div>
-
-          {/* Tabs — scrollable, icon + short label */}
-          <div className="tab-strip" style={{
-            display: 'flex', gap: 2, overflowX: 'auto',
-            scrollbarWidth: 'none', msOverflowStyle: 'none',
-          }}>
-            {TABS.map(t => (
-              <button
-                className={`glass-tab app-tab ${activeTab === t.id ? 'is-active' : ''}`}
-                key={t.id}
-                onClick={() => handleTabChange(t.id)}
-                style={{
-                  padding: '7px 10px', borderRadius: '7px 7px 0 0',
-                  fontSize: 11, fontWeight: activeTab === t.id ? 700 : 400,
-                  background:   activeTab === t.id ? 'var(--bg)'    : 'transparent',
-                  color:        activeTab === t.id ? 'var(--accent)' : 'var(--text2)',
-                  border:       activeTab === t.id ? '1px solid var(--border)' : '1px solid transparent',
-                  borderBottom: activeTab === t.id ? '1px solid var(--bg)' : 'none',
-                  marginBottom: activeTab === t.id ? -1 : 0,
-                  whiteSpace: 'nowrap', transition: 'all 0.15s',
-                  display: 'flex', alignItems: 'center', gap: 4,
-                  flexShrink: 0,
-                }}
-              >
-                {t.icon} {t.label}
-                {counts[t.id] !== undefined && (
-                  <span style={{
-                    fontSize: 9, fontWeight: 700, padding: '1px 4px', borderRadius: 100,
-                    background: activeTab === t.id ? 'var(--accent-glow)' : 'var(--bg3)',
-                    color:      activeTab === t.id ? 'var(--accent)'      : 'var(--text3)',
-                    border: `1px solid ${activeTab === t.id ? 'rgba(232,168,56,0.2)' : 'var(--border)'}`,
-                  }}>{counts[t.id]}</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
+      <div className="app-content">
 
       {/* ── MAIN ── */}
       <main className="app-main" style={{ maxWidth: 1300, margin: '0 auto', padding: '14px' }}>
@@ -308,6 +193,15 @@ export default function App() {
               color: 'var(--text3)', fontSize: 14, cursor: 'pointer',
             }}>✕</button>
           </div>
+        )}
+
+        {/* Currently reading highlight — ignores search and filters */}
+        {activeTab === 'All' && !loading && !error && (
+          <CurrentlyReading
+            books={books.filter(b => b.status === 'Reading')}
+            log={log}
+            onSelect={setSelectedBook}
+          />
         )}
 
         {/* ── FILTERS (mobile-friendly) ── */}
@@ -462,6 +356,15 @@ export default function App() {
         )}
       </main>
 
+      {/* Footer */}
+      <footer className="app-footer" style={{
+        borderTop: '1px solid var(--border)', padding: '16px',
+        textAlign: 'center', fontSize: 11, color: 'var(--text3)', marginTop: 32,
+      }}>
+        © {new Date().getFullYear()} Vishwanath Rajasekaran. All rights reserved.
+      </footer>
+      </div>
+
       {/* Modals */}
       {selectedBook && (
         <BookModal book={selectedBook} log={log} onClose={() => setSelectedBook(null)} />
@@ -469,14 +372,6 @@ export default function App() {
       {showLogForm && (
         <LogForm books={books} log={log} onClose={() => setShowLogForm(false)} onSuccess={handleLogSuccess} />
       )}
-
-      {/* Footer */}
-      <footer className="app-footer" style={{
-        borderTop: '1px solid var(--border)', padding: '16px',
-        textAlign: 'center', fontSize: 11, color: 'var(--text3)', marginTop: 32,
-      }}>
-        📚 VR Books Dashboard · Google Sheets + React · Vercel
-      </footer>
     </div>
   )
 }
