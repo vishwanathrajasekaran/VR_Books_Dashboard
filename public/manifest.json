@@ -4,8 +4,8 @@
   "description": "Vishwanath's personal book tracking dashboard",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0f14",
-  "theme_color": "#e8a838",
+  "background_color": "#090b12",
+  "theme_color": "#090b12",
   "orientation": "portrait-primary",
   "icons": [
     {
